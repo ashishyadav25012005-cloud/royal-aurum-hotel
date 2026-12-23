@@ -1,0 +1,7 @@
+<?php
+require __DIR__.'/config/config.php';require __DIR__.'/includes/functions.php';require_login();
+$st=$pdo->prepare("SELECT o.*,GROUP_CONCAT(CONCAT(i.item_name,' × ',i.quantity) SEPARATOR ', ') items FROM restaurant_orders o LEFT JOIN restaurant_order_items i ON i.order_id=o.id WHERE o.user_id=? GROUP BY o.id ORDER BY o.created_at DESC");$st->execute([current_user()['id']]);$rows=$st->fetchAll();$pageTitle='My restaurant orders';require __DIR__.'/includes/header.php';?>
+<section class="section">
+    <div class="container"><div class="d-flex justify-content-between align-items-end mb-4"><div><div class="eyebrow">Dining</div><h1 class="section-title mt-2">My orders</h1></div><a href="<?= e(url('restaurant.php')) ?>" class="btn btn-gold">Order food</a></div><?php if(!$rows): ?><div class="empty-state">No restaurant orders yet. <a href="<?= e(url('restaurant.php')) ?>">Explore the menu</a>.</div><?php else: ?><div class="lux-card p-3 p-lg-4 table-responsive">
+    <table class="table table-lux"><thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody><?php foreach($rows as $o): ?><tr><td><?= e($o['order_code']) ?></td><td><?= e($o['items']) ?></td><td><?= money($o['total_amount']) ?></td><td><span class="status-pill"><?= e($o['status']) ?></span></td><td><?= e($o['created_at']) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>
